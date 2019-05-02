@@ -61,3 +61,32 @@ requestService.setAuthenticationService(authenticationService);
 The use of an authentication service will influence the RequestService's behavior in two ways :
 1. The requests will be denied by default if no user is logged in (this can be bypassed with the `authenticate` parameter).
 2. The user's JWT will be added into the requests' header as an `authorization` parameter, in accordance to the OAuth2 protocol.
+
+## Adapting existing requests
+
+The goal of this service is to be used as the default way to perform requests through the project. As existing modules already perform requests to retrieve data, we'll describe in this section the process of adapting a module to use the RequestService.
+
+### Injecting the service
+
+In order to use the service, a module must have access to an instante of it. The recommended way of doing so is through dependency injection (see [the wikipedia page](https://en.wikipedia.org/wiki/Dependency_injection)). This will guaranty that only one instance of the service is used through the session, avoiding odd bugs such as having one service with authentication and another one without authentication.
+To do that, we first need to take a RequestService as a parameter of the module :
+```javascript
+export SomeModule = function(requestService, /* other parameters */) {
+    this.requestService = requestService;
+    //Rest of the code
+}
+```
+And we need to pass the service during the instanciation of the module :
+```javascript
+let requestService = /* Instanciation of RequestService (and potentially AuthenticationService) as seen above */
+let someModule = new SomeModule(requestService, /* other arguments */);
+```
+Now our module is ready to use the service.
+
+### Replacing existing requests
+
+All the requests in the service, that are made with JQuery or XMLHttpRequest, can be replaced with calls to `requestService.send()`.
+This replacement still has to be done in the existing modules and extensions :
+* ConsultDoc
+* GuidedTour
+* Contribute
