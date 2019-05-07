@@ -23,7 +23,8 @@ const form = document.getElementById('my-form');
 const formData = new FormData(form);
 
 //request
-const result = await requestService.send('POST', url, formData);
+const req = await requestService.send('POST', url, formData);
+const json = JSON.parse(req.response);
 ```
 
 The `send` method takes two mandatory arguments and two optional arguments :
