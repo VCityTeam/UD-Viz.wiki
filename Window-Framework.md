@@ -115,6 +115,59 @@ The window uses some fields to store data. The subclasses have access to them bu
 |`parentElement`|DOM element|The DOM element that was passed as parameter in the `appendTo` method.|
 |`listeners`|Array|List of listeners (see the "Listening to events" section)|
 
-### Lifecycle hooks
+### Lifecycle
+The lifecycle of a window goes as it follows :
+
+1. The window is instanciated. This is generally done at the beginning of the program.
+2. The window is created through the `appendTo` method. From this moment, the getter `isCreated` returns `true`. By default, after creation the window is also visible, so the getter `isVisible` returns `true` too.
+3. The window can be hidden with the `hide` method. After that, `isVisible` returns `false` although `isCreated` still returns `true`. The window can be rendered visible again by calling the `show` method.
+4. The window is destroyed by the `dispose` method. The methods `isCreated` and `isVisible` both return `false`. Note that the object instanciated at the beginning is still perfectly valid and the window can be created again with `appendTo`.
+
+Here is a scheme to understand the process :
+
+![Scheme](https://i.ibb.co/7vtbD8G/SMART.png)
+
+You can react to events by two means : by overriding the lifecycle hook methods or by listening to events. Lifecycle hooks are methods called when the window is created or destroyed and is fired before the corresponding events. Overriding them can be useful if you want to do particular actions at these moments. For example, if your window contains buttons, you can bind them to javascript functions during the `windowCreated` hook :
+
+```javascript
+windowCreated() {
+    document.getElementById('myButton').onclick = () => {
+        //custom actions...
+    };
+}
+```
+
 ### Listening to events
-### Accessing IDs and elements
+
+The other way of reacting to window events is by listening to them. This is done by calling the `addListener` method which takes a function as parameter. It will pass a string as argument, whose value can be one of the static fields of the `Window` class :
+* EVENT_CREATED
+* EVENT_DESTROYED
+* EVENT_SHOWN
+* EVENT_HIDDEN
+By adding listeners, external components can access events of you custom window.
+```javascript
+let myWindow = new CustomWindow();
+
+myWindow.addListener((event) => {
+    if (event === Window.EVENT_CREATED) {
+        console.log('My window was created !');
+    }
+});
+
+myWindow.appendTo(htmlElement);
+//Prints in the console 'My window was created !'
+```
+
+### Setting position, size and other CSS properties
+
+By default, the window has an initial position in the parent element, along with a default width. The initial height depends of the children contained by `innerContent`. The window is resizable and has a minimum width and height. If the height of the content is greater than the window, a scroll bar will appear to access the whole content. All these behavior are defined by CSS properties that can be overriden, either in CSS files or directly in the class that inherits `Window`. The later is a quick way to change the behavior of a window to your preferences, and is recommended for setting initial values such as position and size. You can do that in the `windowCreated` lifecycle hook for example :
+
+```javascript
+windowCreated() {
+    this.window.style.setProperty('width', '500px'); //window is a square of 500 by 500
+    this.window.style.setProperty('height', '500px');
+    this.window.style.setProperty('left', '1100px'); //it is positioned at the top right of the screen
+    this.window.style.setProperty('top', '80px');
+    this.window.style.setProperty('resize', 'none'); //it cannot be resized
+}
+```
