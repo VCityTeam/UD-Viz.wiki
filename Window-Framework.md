@@ -144,6 +144,7 @@ The other way of reacting to window events is by listening to them. This is done
 * EVENT_DESTROYED
 * EVENT_SHOWN
 * EVENT_HIDDEN
+
 By adding listeners, external components can access events of you custom window.
 ```javascript
 let myWindow = new CustomWindow();
