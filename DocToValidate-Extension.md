@@ -15,11 +15,17 @@ The DocToValidate extension requires a RequestService in order to perform reques
 {
     server:{
       url:'http://localhost:5000/',
-      files:'getFile/',
-      documentsToValidate:'getDocuments_to_validate'
+      documentsToValidate:'document/in_validation',
+      document:'document',
+      validate:'document/validate',
+      user:'user',
+      file:'file',
+      comment:'comment'
     }
 }
 ```
+An example of a valid config file can be found [here](https://github.com/MEPP-team/UDV/blob/master/UDV-Core/examples/Demo1/Config.json).
+
 To properly instanciate the module, you need to first create the service and then the view.
 
 ```javascript
@@ -41,11 +47,9 @@ document.getElementById('docToValidateToggle').onclick = () => {
 
 ### View
 
-The view consists of three classes : a global `DocToValidateView`, which serves as a wrapper for the two windows of the module, the `DocToValidateSearchWindow` and the `DocToValidateBrowserWindow`. The two windows use the `DocToValidateService` to call services or retrieve displayable data.
+The view consists of three classes : a global `DocToValidateView`, which serves as a wrapper for the three windows of the module, the `DocToValidateSearchWindow`, the `DocToValidateBrowserWindow` and the `DocToValidateCommentWindow`. The three windows use the `DocToValidateService` to call services or retrieve displayable data. All three implement the `Window` framework described [here](https://github.com/MEPP-team/UDV/wiki/Window-Framework).
 
-The styles are defined in a specific CSS file, called `DocToValidateStyle.css`. It contains the styles for both windows of the view. If you want to change how the module looks, you might want to check that.
-
-The fact that the window are movable is done by js operations in the `Draggable.js` file. The script inside comes from [W3School](https://www.w3schools.com/howto/howto_js_draggable.asp).
+The styles are defined in a specific CSS file, called `DocToValidateStyle.css`. It contains the styles for the content of the windows. If you want to change how the module looks, you might want to check that.
 
 ### Service
 
@@ -78,11 +82,3 @@ Finally, the service sends notifications to inform potential listeners of the do
 |------|-----------|
 |`addObserver(observer)`|Register the observer in the service. The parameter must be a function without argument.|
 |`notifyObservers()`|Sends a notification to all observers. This is simply done by calling all the `observer`s that were passed through the `addObserver` method.|
-
-## Missing functionnalities
-
-The following functionnalities have not been implemented yet :
-* Ability to see the document in 3D on the map
-* Creation of a document to validate
-* Comments and responses about a document
-* Validation of a document
