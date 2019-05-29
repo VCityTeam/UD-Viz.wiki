@@ -12,7 +12,7 @@ Here is an example of using the RequestService module to perform a GET request :
 
 ```javascript
 const url = 'http://localhost:5000/document';
-const result = await requestService.send('GET', url);
+const result = await requestService.request('GET', url);
 ```
 
 Another example that performs a POST with a form data as body :
@@ -23,22 +23,34 @@ const form = document.getElementById('my-form');
 const formData = new FormData(form);
 
 //request
-const req = await requestService.send('POST', url, formData);
+const req = await requestService.request('POST', url, {
+    body: formData
+});
 const json = JSON.parse(req.response);
 ```
 
-The `send` method takes two mandatory arguments and two optional arguments :
+The `request` method takes two mandatory arguments. Optional parameters are passed in the `options` arguments :
 
 ```javascript
-send = function (method, url, body = '', authenticate = true)
+request = function (method, url, options)
 ```
+
+> Note that the method `send(method, url, body, auth)` still exists in the service for legacy support, but its use is depreciated.
+
+Here is a basic description of the mandatory arguments :
 
 |Argument|Type|Description|
 |--------|----|-----------|
 |method|string|The HTTP method. Accepted values are 'GET', 'PUT', 'POST', 'UPDATE', 'DELETE'. Depending on the method, the body will be taken into account.|
 |url|string|The requested URL.|
+
+The `options` argument is a dictionary. Supported keys are listed below :
+
+|Key|Value type|Description|
+|---|----------|-----------|
 |body|`Document` or `BodyInit`|This argument can be of any type that can be sent through the `XMLHttpRequest`'s `send` method. Common types include strings or `FormData`. See [the MDN reference](https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest/send) for more information.|
-|authenticate|boolean|Specifies if the request should use authentication. It only works if the Authentication module is loaded by the app. By default, its value equals `true` so all requests will fail if no user is logged in. To bypass this kind of restriction, you can set this parameter to `false`. Example : `requestService.send('POST', url, data, false)` will perform the request even if no user is logged in.|
+|authenticate|boolean|Specifies if the request should use authentication. It only works if the Authentication module is loaded by the app. By default, its value equals `true` so all requests will fail if no user is logged in. To bypass this kind of restriction, you can set this parameter to `false`. Example : `requestService.request('POST', url, {body: data, authenticate: false})` will perform the request even if no user is logged in.|
+|responseType|string|Specifies the type of data contained in the response. See [the MDN reference](https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest/responseType) for more information.|
 
 ## Authentication
 
